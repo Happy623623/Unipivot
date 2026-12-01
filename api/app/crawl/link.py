@@ -18,6 +18,9 @@
 - 학교 서버가 잠시 답하지 않아(5xx·429·시간 초과·연결 실패) 첨부를 못 받으면 공고를 넣지 않고 실패로 끝낸다 —
   다시 붙이면 다시 읽는다. 지워진 파일(404)·너무 큰 파일처럼 다시 해도 같은 것만 못 읽은 첨부로 남긴다
 - 누가 무엇 때문에 묻는지 알 수 있는 User-Agent(LINK_USER_AGENT, 서비스 주소를 적었다)
+- 대표웹의 Cloudflare 브라우저 확인은 학교 예외로 지난다(11/30, 정보인프라팀): 서버의 고정 출구 IP에서, User-Agent에
+  "UNIPIVOT-link/0.3"이 있고, 경로가 /notice·/documents로 시작하는 요청. User-Agent 앞부분이나 보기 주소를 바꾸면 다시
+  403이 되니 바꾸기 전에 학교에 알린다(docs/배포_절차.md 10장, 시험이 막는다)
 
 읽은 결과는 A안과 같은 모양(NoticeContent)이라 가져오기(app/crawl/importer.py)가 그대로 넣는다.
 """
@@ -46,6 +49,7 @@ from app.crawl.saved import (
 )
 from app.uploads import MAX_BYTES
 
+# 학교 Cloudflare 예외(11/30)가 앞부분 "UNIPIVOT-link/0.3"에 걸려 있다. 버전을 올리기 전에 학교에 알린다
 LINK_USER_AGENT = (
     "UNIPIVOT-link/0.3 (+https://unipivot.vercel.app/privacy;"
     " reads one notice a student asked for; student capstone project)"
