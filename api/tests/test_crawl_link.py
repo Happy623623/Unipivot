@@ -6,6 +6,7 @@
 import asyncio
 from collections.abc import AsyncIterator
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import httpx
 import pytest
@@ -114,6 +115,14 @@ def school_with_notice(**options: object) -> FakeSchool:
 def test_notice_links_become_one_school_address(text: str, entry_id: str, url: str) -> None:
     link = parse_link(text)
     assert (link.entry_id, link.url) == (entry_id, url)
+
+
+def test_requests_fit_the_schools_cloudflare_exception() -> None:
+    """학교 정보인프라팀의 Cloudflare 예외(11/30)는 고정 출구 IP + User-Agent의 "UNIPIVOT-link/0.3" + /notice·/documents로
+    시작하는 경로다. 앞의 것이 바뀌면 학교 공지 링크가 다시 403이 된다 — 바꾸려면 학교에 먼저 알리고 이 시험을 고친다."""
+    assert LINK_USER_AGENT.startswith("UNIPIVOT-link/0.3 ")
+    for text in (view_link(ENTRY), permalink(ENTRY)):
+        assert urlsplit(parse_link(text).url).path.startswith("/notice")
 
 
 @pytest.mark.parametrize(
